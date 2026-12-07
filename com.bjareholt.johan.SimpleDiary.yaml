@@ -1,6 +1,6 @@
 app-id: com.bjareholt.johan.SimpleDiary
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
@@ -9,6 +9,14 @@ build-options:
   env:
     CARGO_HOME: /run/build/rust-flatpak/cargo
 command: simple-diary
+finish-args:
+  # Wayland access
+  - --socket=wayland
+  # fallback to X11 + XShm access
+  - --socket=fallback-x11
+  - --share=ipc
+  # GPU acceleration
+  - --device=dri
 modules:
   - name: gtkmdeditor
     buildsystem: simple
@@ -23,17 +31,12 @@ modules:
         url: https://github.com/johan-bjareholt/gtkmdeditor/archive/refs/tags/v0.2.3.tar.gz
         sha256: 5ac12dc6b814f4f290010082735b1ed441a4f7514cd5bbfd712adcd544bdac9f
       - gtkmdeditor-cargo-deps.json
+
   - name: simple-diary
     buildsystem: meson
     sources:
       - type: git
         url: https://github.com/johan-bjareholt/simple-diary-gtk.git
         tag: v0.6.0
-finish-args:
-  # Wayland access
-  - --socket=wayland
-  # fallback to X11 + XShm access
-  - --socket=fallback-x11
-  - --share=ipc
-  # GPU acceleration
-  - --device=dri
+        commit: 1ea84b6d3689155b6c87076eebf903ff905c95d7
+
